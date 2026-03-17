@@ -412,6 +412,48 @@ async function authenticateUserByFace(imageBuffer) {
 - **Use vector database (FAISS / Pinecone / Qdrant)**
   - Store descriptors in a **vector store** instead of a simple MongoDB collection.
   - These tools are optimized for **nearest neighbor search** in high-dimensional spaces.
+- **MongoDB + Vector DB architecture (Node.js friendly)**
+  - Yes, we can use **MongoDB** to store user metadata and a **vector database** to store face embeddings.
+  - Instead of ChromaDB (Python-first, limited Node.js support) or plain `pgvector`, a more **Node.js-friendly managed option** is **Pinecone**.
+  - This combination lets us efficiently perform **similarity search** while keeping user data **structured and scalable**.
+
+  - **High-level FLOW**
+    - ✅ **Register**
+      - Capture image  
+      - Generate descriptor  
+      - Store in:
+
+    ```javascript
+    // MongoDB (user metadata)
+    {
+      _id: "user123",
+      name: "Ragnar",
+      email: "ragnar@gmail.com"
+    }
+
+    // Vector DB (face embedding)
+    {
+      id: "user123",
+      embedding: [0.12, -0.98, /* ... */]
+    }
+    ```
+
+    - ✅ **Login**
+      - Capture image  
+      - Generate descriptor  
+      - Search in vector DB:
+
+    ```javascript
+    const result = await vectorDB.search(descriptor, { topK: 1 });
+    const userId = result.matches[0].id;
+    ```
+
+    - Fetch full user from MongoDB:
+
+    ```javascript
+    const user = await User.findById(userId);
+    ```
+
 - **Use indexing for faster search**
   - Even inside MongoDB, use indexes or external services to speed up similarity search.
   - Avoid scanning all users on each request.
