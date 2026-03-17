@@ -1,0 +1,10 @@
+# Ignore environment variable files
+.env
+server/.env
+client/.env
+**/.env
+
+# Ignore node_modules at any level
+node_modules/
+**/node_modules/
+
